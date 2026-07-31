@@ -1,6 +1,371 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>TypeScript 面试题</title>
+    <url>/%E5%89%8D%E7%AB%AF%E9%9D%A2%E8%AF%95/TypeScript%E9%9D%A2%E8%AF%95%E9%A2%98/</url>
+    <content><![CDATA[<p>TypeScript 面试高频点速记，偏类型系统与工程实践，可结合站内 TS 系列文章深入。</p>
+<h2 id="基础概念"><a href="#基础概念" class="headerlink" title="基础概念"></a>基础概念</h2>
+<h3 id="1-any-unknown-never"><a href="#1-any-unknown-never" class="headerlink" title="1. any / unknown / never"></a>1. any / unknown / never</h3>
+
+<ul>
+<li><code>any</code>：关闭类型检查，尽量少用</li>
+<li><code>unknown</code>：安全的顶级类型，使用前必须收窄</li>
+<li><code>never</code>：永不存在的值（抛错、死循环、穷尽检查）</li>
+</ul>
+
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">function assertNever(x: never): never {</span><br><span class="line">  throw new Error(&#x27;Unexpected: &#x27; + x);</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h3 id="2-interface-与-type"><a href="#2-interface-与-type" class="headerlink" title="2. interface 与 type"></a>2. interface 与 type</h3>
+
+<ul>
+<li><code>interface</code>：可声明合并，更适合对象结构/公共 API</li>
+<li><code>type</code>：可表达联合、交叉、映射、元组等更丰富形态</li>
+<li>能用 interface 描述对象时优先 interface；复杂组合用 type</li>
+</ul>
+
+<h3 id="3-联合类型与类型守卫"><a href="#3-联合类型与类型守卫" class="headerlink" title="3. 联合类型与类型守卫"></a>3. 联合类型与类型守卫</h3>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">type Shape = { kind: &#x27;circle&#x27;; r: number } | { kind: &#x27;rect&#x27;; w: number; h: number };</span><br><span class="line"></span><br><span class="line">function area(s: Shape) {</span><br><span class="line">  if (s.kind === &#x27;circle&#x27;) return Math.PI * s.r ** 2;</span><br><span class="line">  return s.w * s.h;</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">function isString(x: unknown): x is string {</span><br><span class="line">  return typeof x === &#x27;string&#x27;;</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h2 id="进阶类型"><a href="#进阶类型" class="headerlink" title="进阶类型"></a>进阶类型</h2>
+<h3 id="4-泛型基础"><a href="#4-泛型基础" class="headerlink" title="4. 泛型基础"></a>4. 泛型基础</h3>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">function identity&lt;T&gt;(value: T): T { return value; }</span><br><span class="line"></span><br><span class="line">function pick&lt;T, K extends keyof T&gt;(obj: T, keys: K[]): Pick&lt;T, K&gt; {</span><br><span class="line">  const result = {} as Pick&lt;T, K&gt;;</span><br><span class="line">  keys.forEach((k) =&gt; { result[k] = obj[k]; });</span><br><span class="line">  return result;</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h3 id="5-常用工具类型"><a href="#5-常用工具类型" class="headerlink" title="5. 常用工具类型"></a>5. 常用工具类型</h3>
+
+<ul>
+<li><code>Partial&lt;T&gt;</code> / <code>Required&lt;T&gt;</code> / <code>Readonly&lt;T&gt;</code></li>
+<li><code>Pick&lt;T,K&gt;</code> / <code>Omit&lt;T,K&gt;</code></li>
+<li><code>Record&lt;K,V&gt;</code> / <code>Exclude</code> / <code>Extract</code> / <code>NonNullable</code></li>
+<li><code>ReturnType&lt;F&gt;</code> / <code>Parameters&lt;F&gt;</code></li>
+</ul>
+
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">type MyPartial&lt;T&gt; = { [K in keyof T]?: T[K] };</span><br><span class="line">type MyPick&lt;T, K extends keyof T&gt; = { [P in K]: T[P] };</span><br><span class="line">type MyExclude&lt;T, U&gt; = T extends U ? never : T;</span><br></pre></td></tr></table></figure>
+<h3 id="6-条件类型与-infer"><a href="#6-条件类型与-infer" class="headerlink" title="6. 条件类型与 infer"></a>6. 条件类型与 infer</h3>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">type ElementType&lt;T&gt; = T extends (infer U)[] ? U : T;</span><br><span class="line">type MyAwaited&lt;T&gt; = T extends Promise&lt;infer R&gt; ? MyAwaited&lt;R&gt; : T;</span><br><span class="line">type FirstArg&lt;F&gt; = F extends (first: infer A, ...rest: any[]) =&gt; any ? A : never;</span><br></pre></td></tr></table></figure>
+<h3 id="7-映射类型与模板字面量类型"><a href="#7-映射类型与模板字面量类型" class="headerlink" title="7. 映射类型与模板字面量类型"></a>7. 映射类型与模板字面量类型</h3>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">type Getters&lt;T&gt; = {</span><br><span class="line">  [K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]: () =&gt; T[K];</span><br><span class="line">};</span><br><span class="line"></span><br><span class="line">type User = { name: string; age: number };</span><br><span class="line">type UserGetters = Getters&lt;User&gt;;</span><br><span class="line">// { getName: () =&gt; string; getAge: () =&gt; number }</span><br></pre></td></tr></table></figure>
+<h2 id="工程实践"><a href="#工程实践" class="headerlink" title="工程实践"></a>工程实践</h2>
+<h3 id="8-类型断言与满足运算符"><a href="#8-类型断言与满足运算符" class="headerlink" title="8. 类型断言与满足运算符"></a>8. 类型断言与满足运算符</h3>
+
+<ul>
+<li><code>as</code>：告诉编译器“按这个类型看”，不增加运行时检查</li>
+<li><code>satisfies</code>：校验值符合某类型，同时保留更精确推断</li>
+<li>慎用双重断言 <code>as unknown as T</code></li>
+</ul>
+
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">const palettes = {</span><br><span class="line">  red: [255, 0, 0],</span><br><span class="line">  green: &#x27;#00ff00&#x27;,</span><br><span class="line">} satisfies Record&lt;string, string | number[]&gt;;</span><br></pre></td></tr></table></figure>
+<h3 id="9-声明文件与模块"><a href="#9-声明文件与模块" class="headerlink" title="9. 声明文件与模块"></a>9. 声明文件与模块</h3>
+
+<ul>
+<li><code>.d.ts</code>：只含类型，给 JS 库补类型</li>
+<li><code>declare module 'xxx'</code>：为无类型模块补声明</li>
+<li><code>export {}</code> / <code>export =</code> / <code>export default</code> 差异要能说清</li>
+</ul>
+
+<h3 id="10-tsconfig-关键项"><a href="#10-tsconfig-关键项" class="headerlink" title="10. tsconfig 关键项"></a>10. tsconfig 关键项</h3>
+
+<ul>
+<li><code>strict</code>：总开关，面试建议默认开</li>
+<li><code>strictNullChecks</code>：null/undefined 单独处理</li>
+<li><code>noImplicitAny</code>：禁止隐式 any</li>
+<li><code>moduleResolution</code>：bundler / node16 等</li>
+<li><code>paths</code> + <code>baseUrl</code>：路径别名</li>
+<li><code>skipLibCheck</code>：跳过三方 .d.ts 检查，加快构建</li>
+</ul>
+
+<h3 id="11-协变与逆变"><a href="#11-协变与逆变" class="headerlink" title="11. 协变与逆变（口述）"></a>11. 协变与逆变（口述）</h3>
+
+<ul>
+<li>对象属性（只读）通常协变：子类型可赋给父类型位置</li>
+<li>函数参数位置逆变：需要更宽的参数类型</li>
+<li>函数返回值协变</li>
+<li>实际记忆：回调参数要更宽松，返回值要更具体</li>
+</ul>
+
+<h2 id="场景题"><a href="#场景题" class="headerlink" title="场景题"></a>场景题</h2>
+<h3 id="12-实现-DeepReadonly"><a href="#12-实现-DeepReadonly" class="headerlink" title="12. 实现 DeepReadonly"></a>12. 实现 DeepReadonly</h3>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">type DeepReadonly&lt;T&gt; = {</span><br><span class="line">  readonly [K in keyof T]: T[K] extends object</span><br><span class="line">    ? T[K] extends Function</span><br><span class="line">      ? T[K]</span><br><span class="line">      : DeepReadonly&lt;T[K]&gt;</span><br><span class="line">    : T[K];</span><br><span class="line">};</span><br></pre></td></tr></table></figure>
+<h3 id="13-实现-PromiseAll-类型"><a href="#13-实现-PromiseAll-类型" class="headerlink" title="13. 实现 PromiseAll 类型"></a>13. 实现 PromiseAll 类型</h3>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">declare function PromiseAll&lt;T extends any[]&gt;(</span><br><span class="line">  values: readonly [...T]</span><br><span class="line">): Promise&lt;{ [K in keyof T]: Awaited&lt;T[K]&gt; }&gt;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="口述加分"><a href="#口述加分" class="headerlink" title="口述加分"></a>口述加分</h2>
+<ol>
+<li>强调类型是编译期工具，不产生运行时开销（enum/装饰器等例外需说明）</li>
+<li>能手写 <code>Partial/Pick/Exclude</code> 比背概念更有说服力</li>
+<li>结合项目：如何用泛型约束 API 响应、表单、路由 params</li>
+</ol>]]></content>
+  </entry>
+  <entry>
+    <title>前端面试手写题精讲</title>
+    <url>/%E5%89%8D%E7%AB%AF%E9%9D%A2%E8%AF%95/%E5%89%8D%E7%AB%AF%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98%E7%B2%BE%E8%AE%B2/</url>
+    <content><![CDATA[<p>面试高频手写实现合集。每题给出可直接默写的版本，并标注关键边界与口述要点。可与站内 <a href="/前端面试/前端面试题精选/">前端面试题精选</a> 对照复习。</p>
+<h2 id="函数相关"><a href="#函数相关" class="headerlink" title="函数相关"></a>函数相关</h2>
+<h3 id="1-防抖-debounce"><a href="#1-防抖-debounce" class="headerlink" title="1. 防抖 debounce"></a>1. 防抖 debounce</h3>
+<p>持续触发时只在停止后执行一次。搜索输入、按钮防连点常用。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">function debounce(fn, delay = 300) {</span><br><span class="line">  let timer = null;</span><br><span class="line">  return function (...args) {</span><br><span class="line">    clearTimeout(timer);</span><br><span class="line">    timer = setTimeout(() =&gt; fn.apply(this, args), delay);</span><br><span class="line">  };</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h3 id="2-节流-throttle"><a href="#2-节流-throttle" class="headerlink" title="2. 节流 throttle"></a>2. 节流 throttle</h3>
+<p>固定时间窗口最多执行一次。滚动、resize、拖拽常用。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">function throttle(fn, delay = 300) {</span><br><span class="line">  let last = 0;</span><br><span class="line">  return function (...args) {</span><br><span class="line">    const now = Date.now();</span><br><span class="line">    if (now - last &gt;= delay) {</span><br><span class="line">      last = now;</span><br><span class="line">      fn.apply(this, args);</span><br><span class="line">    }</span><br><span class="line">  };</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h3 id="3-call-apply-bind"><a href="#3-call-apply-bind" class="headerlink" title="3. call / apply / bind"></a>3. call / apply / bind</h3>
+<p>核心：把函数挂到目标对象上再调用，从而指定 <code>this</code>。bind 返回新函数，需处理 <code>new</code>。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">Function.prototype.myCall = function (ctx, ...args) {</span><br><span class="line">  ctx = ctx == null ? globalThis : Object(ctx);</span><br><span class="line">  const key = Symbol();</span><br><span class="line">  ctx[key] = this;</span><br><span class="line">  const result = ctx[key](...args);</span><br><span class="line">  delete ctx[key];</span><br><span class="line">  return result;</span><br><span class="line">};</span><br><span class="line"></span><br><span class="line">Function.prototype.myApply = function (ctx, args = []) {</span><br><span class="line">  return this.myCall(ctx, ...args);</span><br><span class="line">};</span><br><span class="line"></span><br><span class="line">Function.prototype.myBind = function (ctx, ...args) {</span><br><span class="line">  const fn = this;</span><br><span class="line">  return function bound(...rest) {</span><br><span class="line">    if (new.target) return new fn(...args, ...rest);</span><br><span class="line">    return fn.apply(ctx, args.concat(rest));</span><br><span class="line">  };</span><br><span class="line">};</span><br></pre></td></tr></table></figure>
+<h3 id="4-函数柯里化"><a href="#4-函数柯里化" class="headerlink" title="4. 函数柯里化"></a>4. 函数柯里化</h3>
+<p>把多参函数转成连续单参调用；参数收齐后再执行原函数。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">function curry(fn) {</span><br><span class="line">  return function curried(...args) {</span><br><span class="line">    if (args.length &gt;= fn.length) return fn.apply(this, args);</span><br><span class="line">    return (...rest) =&gt; curried.apply(this, args.concat(rest));</span><br><span class="line">  };</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">const add = (a, b, c) =&gt; a + b + c;</span><br><span class="line">curry(add)(1)(2)(3); // 6</span><br></pre></td></tr></table></figure>
+<h2 id="异步相关"><a href="#异步相关" class="headerlink" title="异步相关"></a>异步相关</h2>
+<h3 id="5-简化版-Promise"><a href="#5-简化版-Promise" class="headerlink" title="5. 简化版 Promise"></a>5. 简化版 Promise</h3>
+<p>掌握状态机、then 链式、微任务异步执行。完整 A+ 很长，面试讲清主流程即可。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><span class="line">class MyPromise {</span><br><span class="line">  constructor(executor) {</span><br><span class="line">    this.status = &#x27;pending&#x27;;</span><br><span class="line">    this.value = undefined;</span><br><span class="line">    this.reason = undefined;</span><br><span class="line">    this.onFulfilled = [];</span><br><span class="line">    this.onRejected = [];</span><br><span class="line"></span><br><span class="line">    const resolve = (value) =&gt; {</span><br><span class="line">      if (this.status !== &#x27;pending&#x27;) return;</span><br><span class="line">      this.status = &#x27;fulfilled&#x27;;</span><br><span class="line">      this.value = value;</span><br><span class="line">      this.onFulfilled.forEach((fn) =&gt; fn());</span><br><span class="line">    };</span><br><span class="line">    const reject = (reason) =&gt; {</span><br><span class="line">      if (this.status !== &#x27;pending&#x27;) return;</span><br><span class="line">      this.status = &#x27;rejected&#x27;;</span><br><span class="line">      this.reason = reason;</span><br><span class="line">      this.onRejected.forEach((fn) =&gt; fn());</span><br><span class="line">    };</span><br><span class="line"></span><br><span class="line">    try { executor(resolve, reject); } catch (e) { reject(e); }</span><br><span class="line">  }</span><br><span class="line"></span><br><span class="line">  then(onFulfilled, onRejected) {</span><br><span class="line">    onFulfilled = typeof onFulfilled === &#x27;function&#x27; ? onFulfilled : (v) =&gt; v;</span><br><span class="line">    onRejected = typeof onRejected === &#x27;function&#x27; ? onRejected : (e) =&gt; { throw e; };</span><br><span class="line"></span><br><span class="line">    return new MyPromise((resolve, reject) =&gt; {</span><br><span class="line">      const handle = (cb, val) =&gt; {</span><br><span class="line">        queueMicrotask(() =&gt; {</span><br><span class="line">          try {</span><br><span class="line">            const x = cb(val);</span><br><span class="line">            x instanceof MyPromise ? x.then(resolve, reject) : resolve(x);</span><br><span class="line">          } catch (e) { reject(e); }</span><br><span class="line">        });</span><br><span class="line">      };</span><br><span class="line">      if (this.status === &#x27;fulfilled&#x27;) handle(onFulfilled, this.value);</span><br><span class="line">      else if (this.status === &#x27;rejected&#x27;) handle(onRejected, this.reason);</span><br><span class="line">      else {</span><br><span class="line">        this.onFulfilled.push(() =&gt; handle(onFulfilled, this.value));</span><br><span class="line">        this.onRejected.push(() =&gt; handle(onRejected, this.reason));</span><br><span class="line">      }</span><br><span class="line">    });</span><br><span class="line">  }</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h3 id="6-Promise-all-race"><a href="#6-Promise-all-race" class="headerlink" title="6. Promise.all / race"></a>6. Promise.all / race</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">Promise.myAll = function (list) {</span><br><span class="line">  return new Promise((resolve, reject) =&gt; {</span><br><span class="line">    const result = [];</span><br><span class="line">    let left = list.length;</span><br><span class="line">    if (!left) return resolve([]);</span><br><span class="line">    list.forEach((p, i) =&gt; {</span><br><span class="line">      Promise.resolve(p).then((val) =&gt; {</span><br><span class="line">        result[i] = val;</span><br><span class="line">        if (--left === 0) resolve(result);</span><br><span class="line">      }, reject);</span><br><span class="line">    });</span><br><span class="line">  });</span><br><span class="line">};</span><br><span class="line"></span><br><span class="line">Promise.myRace = function (list) {</span><br><span class="line">  return new Promise((resolve, reject) =&gt; {</span><br><span class="line">    list.forEach((p) =&gt; Promise.resolve(p).then(resolve, reject));</span><br><span class="line">  });</span><br><span class="line">};</span><br></pre></td></tr></table></figure>
+<h3 id="7-并发控制"><a href="#7-并发控制" class="headerlink" title="7. 并发控制（限制同时请求数）"></a>7. 并发控制（限制同时请求数）</h3>
+<p>高频场景题：最多同时跑 N 个异步任务，完成一个再补下一个。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">async function asyncPool(limit, tasks) {</span><br><span class="line">  const ret = [];</span><br><span class="line">  const executing = new Set();</span><br><span class="line">  for (const task of tasks) {</span><br><span class="line">    const p = Promise.resolve().then(task);</span><br><span class="line">    ret.push(p);</span><br><span class="line">    executing.add(p);</span><br><span class="line">    const clean = () =&gt; executing.delete(p);</span><br><span class="line">    p.then(clean, clean);</span><br><span class="line">    if (executing.size &gt;= limit) await Promise.race(executing);</span><br><span class="line">  }</span><br><span class="line">  return Promise.all(ret);</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h2 id="对象与数组"><a href="#对象与数组" class="headerlink" title="对象与数组"></a>对象与数组</h2>
+<h3 id="8-深拷贝"><a href="#8-深拷贝" class="headerlink" title="8. 深拷贝"></a>8. 深拷贝</h3>
+<p>必须处理循环引用（WeakMap）。面试可主动提 Date/RegExp/Map 等边界。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">function deepClone(obj, map = new WeakMap()) {</span><br><span class="line">  if (obj === null || typeof obj !== &#x27;object&#x27;) return obj;</span><br><span class="line">  if (obj instanceof Date) return new Date(obj);</span><br><span class="line">  if (obj instanceof RegExp) return new RegExp(obj);</span><br><span class="line">  if (map.has(obj)) return map.get(obj);</span><br><span class="line"></span><br><span class="line">  const clone = Array.isArray(obj) ? [] : {};</span><br><span class="line">  map.set(obj, clone);</span><br><span class="line">  Reflect.ownKeys(obj).forEach((key) =&gt; {</span><br><span class="line">    clone[key] = deepClone(obj[key], map);</span><br><span class="line">  });</span><br><span class="line">  return clone;</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h3 id="9-发布订阅-EventEmitter"><a href="#9-发布订阅-EventEmitter" class="headerlink" title="9. 发布订阅 EventEmitter"></a>9. 发布订阅 EventEmitter</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">class EventEmitter {</span><br><span class="line">  constructor() { this.events = Object.create(null); }</span><br><span class="line">  on(type, fn) {</span><br><span class="line">    (this.events[type] || (this.events[type] = [])).push(fn);</span><br><span class="line">    return this;</span><br><span class="line">  }</span><br><span class="line">  off(type, fn) {</span><br><span class="line">    if (!this.events[type]) return this;</span><br><span class="line">    this.events[type] = this.events[type].filter((f) =&gt; f !== fn);</span><br><span class="line">    return this;</span><br><span class="line">  }</span><br><span class="line">  emit(type, ...args) {</span><br><span class="line">    (this.events[type] || []).slice().forEach((fn) =&gt; fn(...args));</span><br><span class="line">    return this;</span><br><span class="line">  }</span><br><span class="line">  once(type, fn) {</span><br><span class="line">    const wrapper = (...args) =&gt; {</span><br><span class="line">      fn(...args);</span><br><span class="line">      this.off(type, wrapper);</span><br><span class="line">    };</span><br><span class="line">    return this.on(type, wrapper);</span><br><span class="line">  }</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h3 id="10-数组扁平化-去重"><a href="#10-数组扁平化-去重" class="headerlink" title="10. 数组扁平化 / 去重"></a>10. 数组扁平化 / 去重</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">const flatten = (arr) =&gt;</span><br><span class="line">  arr.reduce((res, item) =&gt;</span><br><span class="line">    res.concat(Array.isArray(item) ? flatten(item) : item), []);</span><br><span class="line"></span><br><span class="line">const unique = (arr) =&gt; [...new Set(arr)];</span><br><span class="line"></span><br><span class="line">const uniqueBy = (arr, key) =&gt; {</span><br><span class="line">  const map = new Map();</span><br><span class="line">  arr.forEach((item) =&gt; map.set(item[key], item));</span><br><span class="line">  return [...map.values()];</span><br><span class="line">};</span><br></pre></td></tr></table></figure>
+<h3 id="11-new-的实现"><a href="#11-new-的实现" class="headerlink" title="11. new 的实现"></a>11. new 的实现</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">function myNew(Ctor, ...args) {</span><br><span class="line">  const obj = Object.create(Ctor.prototype);</span><br><span class="line">  const result = Ctor.apply(obj, args);</span><br><span class="line">  return result !== null &amp;&amp; (typeof result === &#x27;object&#x27; || typeof result === &#x27;function&#x27;)</span><br><span class="line">    ? result</span><br><span class="line">    : obj;</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h3 id="12-instanceof"><a href="#12-instanceof" class="headerlink" title="12. instanceof"></a>12. instanceof</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">function myInstanceof(obj, Ctor) {</span><br><span class="line">  let proto = Object.getPrototypeOf(obj);</span><br><span class="line">  while (proto) {</span><br><span class="line">    if (proto === Ctor.prototype) return true;</span><br><span class="line">    proto = Object.getPrototypeOf(proto);</span><br><span class="line">  }</span><br><span class="line">  return false;</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h2 id="实用工具题"><a href="#实用工具题" class="headerlink" title="实用工具题"></a>实用工具题</h2>
+<h3 id="13-解析-URL-查询参数"><a href="#13-解析-URL-查询参数" class="headerlink" title="13. 解析 URL 查询参数"></a>13. 解析 URL 查询参数</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">function parseQuery(url) {</span><br><span class="line">  const query = url.split(&#x27;?&#x27;)[1] || &#x27;&#x27;;</span><br><span class="line">  return query.split(&#x27;&amp;&#x27;).reduce((acc, pair) =&gt; {</span><br><span class="line">    if (!pair) return acc;</span><br><span class="line">    const [k, v = &#x27;&#x27;] = pair.split(&#x27;=&#x27;);</span><br><span class="line">    acc[decodeURIComponent(k)] = decodeURIComponent(v);</span><br><span class="line">    return acc;</span><br><span class="line">  }, {});</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">const params = Object.fromEntries(new URL(location.href).searchParams);</span><br></pre></td></tr></table></figure>
+<h3 id="14-图片懒加载"><a href="#14-图片懒加载" class="headerlink" title="14. 图片懒加载（IntersectionObserver）"></a>14. 图片懒加载（IntersectionObserver）</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">function lazyLoadImages(selector = &#x27;img[data-src]&#x27;) {</span><br><span class="line">  const io = new IntersectionObserver((entries) =&gt; {</span><br><span class="line">    entries.forEach((entry) =&gt; {</span><br><span class="line">      if (!entry.isIntersecting) return;</span><br><span class="line">      const img = entry.target;</span><br><span class="line">      img.src = img.dataset.src;</span><br><span class="line">      io.unobserve(img);</span><br><span class="line">    });</span><br><span class="line">  });</span><br><span class="line">  document.querySelectorAll(selector).forEach((img) =&gt; io.observe(img));</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+<h3 id="15-模板字符串渲染"><a href="#15-模板字符串渲染" class="headerlink" title="15. 模板字符串渲染"></a>15. 模板字符串渲染</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">function render(template, data) {</span><br><span class="line">  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key) =&gt;</span><br><span class="line">    data[key] == null ? &#x27;&#x27; : String(data[key])</span><br><span class="line">  );</span><br><span class="line">}</span><br><span class="line">render(&#x27;你好，{{ name }}&#x27;, { name: &#x27;前端&#x27; }); // 你好，前端</span><br></pre></td></tr></table></figure>
+
+<h2 id="默写建议"><a href="#默写建议" class="headerlink" title="默写建议"></a>默写建议</h2>
+<ol>
+<li>先写主流程，再补边界（null、循环引用、<code>new bind</code>）</li>
+<li>边写边口述：为什么用 Symbol、为什么 queueMicrotask</li>
+<li>和原理题联动：闭包 → 防抖；原型 → new/instanceof；微任务 → Promise</li>
+</ol>]]></content>
+  </entry>
+  <entry>
+    <title>前端面试题精选</title>
+    <url>/%E5%89%8D%E7%AB%AF%E9%9D%A2%E8%AF%95/%E5%89%8D%E7%AB%AF%E9%9D%A2%E8%AF%95%E9%A2%98%E7%B2%BE%E9%80%89/</url>
+    <content><![CDATA[<p>整理一份偏实战的前端面试高频题，覆盖 JavaScript、CSS、浏览器、网络、Vue、性能与工程化。答案尽量短而准，方便背诵与口述。</p>
+
+<h2 id="JavaScript"><a href="#JavaScript" class="headerlink" title="JavaScript"></a>JavaScript</h2>
+
+<h3 id="1-原型与原型链"><a href="#1-原型与原型链" class="headerlink" title="1. 原型与原型链"></a>1. 原型与原型链</h3>
+<p><strong>问：</strong>什么是原型？什么是原型链？</p>
+<p><strong>答：</strong>每个对象都有内部指针 <code>[[Prototype]]</code>（可通过 <code>__proto__</code> / <code>Object.getPrototypeOf</code> 访问），指向其构造函数的 <code>prototype</code>。查找属性时，若自身没有，会沿着原型一层层向上找，直到 <code>null</code>，这条链路就是原型链。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">Person</span>(<span class="params"></span>) </span>{}</span><br><span class="line"><span class="keyword">const</span> p = <span class="keyword">new</span> Person();</span><br><span class="line">p.__proto__ === Person.prototype; <span class="comment">// true</span></span><br><span class="line">Person.prototype.__proto__ === <span class="built_in">Object</span>.prototype; <span class="comment">// true</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-闭包"><a href="#2-闭包" class="headerlink" title="2. 闭包"></a>2. 闭包</h3>
+<p><strong>问：</strong>什么是闭包？有哪些应用与风险？</p>
+<p><strong>答：</strong>闭包 = 函数 + 其可访问的自由变量。本质是内部函数引用了外部词法环境，使该环境在外部函数执行完后仍不被回收。</p>
+<ul>
+<li><strong>应用：</strong>防抖/节流、模块私有变量、柯里化、事件回调保留上下文</li>
+<li><strong>风险：</strong>不当持有大对象会导致内存泄漏；循环中用 <code>var</code> + 闭包易踩坑（应用 <code>let</code>）</li>
+</ul>
+
+<h3 id="3-this-指向"><a href="#3-this-指向" class="headerlink" title="3. this 指向"></a>3. this 指向</h3>
+<p><strong>问：</strong><code>this</code> 如何确定？</p>
+<p><strong>答：</strong>看调用方式，不看定义位置（箭头函数除外）：</p>
+<ol>
+<li>new 调用 → 指向新对象</li>
+<li>call/apply/bind → 指向绑定对象</li>
+<li>对象方法调用 → 指向该对象</li>
+<li>普通函数调用 → 非严格模式为 <code>window</code>，严格模式为 <code>undefined</code></li>
+<li>箭头函数 → 继承外层词法 <code>this</code>，无法被 call/bind 改变</li>
+</ol>
+
+<h3 id="4-Event-Loop"><a href="#4-Event-Loop" class="headerlink" title="4. Event Loop"></a>4. Event Loop</h3>
+<p><strong>问：</strong>宏任务和微任务的区别？执行顺序？</p>
+<p><strong>答：</strong></p>
+<ul>
+<li><strong>宏任务：</strong>script、setTimeout、setInterval、I/O、UI 渲染、MessageChannel</li>
+<li><strong>微任务：</strong>Promise.then/catch/finally、MutationObserver、queueMicrotask</li>
+</ul>
+<p>一帧大致流程：执行一个宏任务 → 清空全部微任务 → 可能渲染 → 再取下一个宏任务。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">console</span>.log(<span class="number">1</span>);</span><br><span class="line">setTimeout(<span class="function"><span class="params">()</span> =&gt;</span> <span class="built_in">console</span>.log(<span class="number">2</span>));</span><br><span class="line"><span class="built_in">Promise</span>.resolve().then(<span class="function"><span class="params">()</span> =&gt;</span> <span class="built_in">console</span>.log(<span class="number">3</span>));</span><br><span class="line"><span class="built_in">console</span>.log(<span class="number">4</span>);</span><br><span class="line"><span class="comment">// 1 4 3 2</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="5-Promise"><a href="#5-Promise" class="headerlink" title="5. Promise"></a>5. Promise</h3>
+<p><strong>问：</strong><code>Promise.all</code> / <code>race</code> / <code>allSettled</code> / <code>any</code> 区别？</p>
+<ul>
+<li><code>all</code>：全部成功才成功，一个失败即失败</li>
+<li><code>race</code>：谁先 settle 就采用谁的结果</li>
+<li><code>allSettled</code>：等全部结束，返回各自状态</li>
+<li><code>any</code>：任一成功即成功；全部失败才失败（AggregateError）</li>
+</ul>
+
+<h3 id="6-深拷贝与浅拷贝"><a href="#6-深拷贝与浅拷贝" class="headerlink" title="6. 深拷贝与浅拷贝"></a>6. 深拷贝与浅拷贝</h3>
+<p><strong>问：</strong>如何实现深拷贝？</p>
+<p><strong>答：</strong>浅拷贝只复制一层引用（<code>Object.assign</code>、<code>{...obj}</code>）。深拷贝递归复制所有层级。</p>
+<ul>
+<li>简单场景：<code>structuredClone</code> / <code>JSON.parse(JSON.stringify())</code>（后者丢函数、Symbol、循环引用）</li>
+<li>完整实现：递归 + <code>WeakMap</code> 处理循环引用，区分 Array/Date/RegExp/Map/Set 等类型</li>
+</ul>
+
+<h3 id="7-防抖与节流"><a href="#7-防抖与节流" class="headerlink" title="7. 防抖与节流"></a>7. 防抖与节流</h3>
+<ul>
+<li><strong>防抖 debounce：</strong>连续触发只在停止后执行一次（搜索输入）</li>
+<li><strong>节流 throttle：</strong>固定时间窗口最多执行一次（滚动、resize）</li>
+</ul>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">debounce</span>(<span class="params">fn, delay</span>) </span>{</span><br><span class="line">  <span class="keyword">let</span> timer;</span><br><span class="line">  <span class="keyword">return</span> <span class="function"><span class="keyword">function</span> (<span class="params">...args</span>) </span>{</span><br><span class="line">    clearTimeout(timer);</span><br><span class="line">    timer = setTimeout(<span class="function"><span class="params">()</span> =&gt;</span> fn.apply(<span class="keyword">this</span>, args), delay);</span><br><span class="line">  };</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">throttle</span>(<span class="params">fn, delay</span>) </span>{</span><br><span class="line">  <span class="keyword">let</span> last = <span class="number">0</span>;</span><br><span class="line">  <span class="keyword">return</span> <span class="function"><span class="keyword">function</span> (<span class="params">...args</span>) </span>{</span><br><span class="line">    <span class="keyword">const</span> now = <span class="built_in">Date</span>.now();</span><br><span class="line">    <span class="keyword">if</span> (now - last &gt;= delay) {</span><br><span class="line">      last = now;</span><br><span class="line">      fn.apply(<span class="keyword">this</span>, args);</span><br><span class="line">    }</span><br><span class="line">  };</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+
+<h2 id="CSS"><a href="#CSS" class="headerlink" title="CSS"></a>CSS</h2>
+
+<h3 id="8-盒模型"><a href="#8-盒模型" class="headerlink" title="8. 盒模型"></a>8. 盒模型</h3>
+<p><strong>问：</strong>标准盒模型与 IE 盒模型区别？</p>
+<ul>
+<li><code>content-box</code>（标准）：宽高只含 content</li>
+<li><code>border-box</code>（IE/常用）：宽高含 content + padding + border</li>
+</ul>
+<p>项目中常用 <code>* { box-sizing: border-box; }</code> 方便布局计算。</p>
+
+<h3 id="9-BFC"><a href="#9-BFC" class="headerlink" title="9. BFC"></a>9. BFC</h3>
+<p><strong>问：</strong>什么是 BFC？如何触发？有什么用？</p>
+<p><strong>答：</strong>BFC（块级格式化上下文）是独立渲染区域，内部布局不影响外部。</p>
+<ul>
+<li><strong>触发：</strong><code>overflow</code> 不为 visible、<code>float</code>、<code>position: absolute/fixed</code>、<code>display: flex/grid/inline-block</code> 等</li>
+<li><strong>用途：</strong>清除浮动、阻止外边距折叠、自适应两栏布局</li>
+</ul>
+
+<h3 id="10-水平垂直居中"><a href="#10-水平垂直居中" class="headerlink" title="10. 水平垂直居中"></a>10. 水平垂直居中</h3>
+<figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/* Flex（推荐） */</span></span><br><span class="line"><span class="selector-class">.parent</span> { <span class="attribute">display</span>: flex; <span class="attribute">justify-content</span>: center; <span class="attribute">align-items</span>: center; }</span><br><span class="line"></span><br><span class="line"><span class="comment">/* 绝对定位 + transform */</span></span><br><span class="line"><span class="selector-class">.child</span> {</span><br><span class="line">  <span class="attribute">position</span>: absolute; <span class="attribute">left</span>: <span class="number">50%</span>; <span class="attribute">top</span>: <span class="number">50%</span>;</span><br><span class="line">  <span class="attribute">transform</span>: <span class="built_in">translate</span>(-<span class="number">50%</span>, -<span class="number">50%</span>);</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+
+<h3 id="11-Flex-与-Grid"><a href="#11-Flex-与-Grid" class="headerlink" title="11. Flex 与 Grid"></a>11. Flex 与 Grid</h3>
+<ul>
+<li><strong>Flex：</strong>一维布局（主轴/交叉轴），适合组件内部排布</li>
+<li><strong>Grid：</strong>二维布局（行+列），适合页面级栅格</li>
+</ul>
+<p>常见坑：<code>flex: 1</code> 是 <code>1 1 0%</code>；子项默认 <code>min-width: auto</code> 可能导致溢出，可用 <code>min-width: 0</code>。</p>
+
+<h2 id="浏览器"><a href="#浏览器" class="headerlink" title="浏览器"></a>浏览器</h2>
+
+<h3 id="12-从输入-URL-到页面呈现"><a href="#12-从输入-URL-到页面呈现" class="headerlink" title="12. 从输入 URL 到页面呈现"></a>12. 从输入 URL 到页面呈现</h3>
+<ol>
+<li>解析 URL，查缓存 / DNS</li>
+<li>建立 TCP（HTTPS 还有 TLS）</li>
+<li>发送 HTTP 请求，拿到响应</li>
+<li>解析 HTML → DOM；解析 CSS → CSSOM</li>
+<li>合成 Render Tree → Layout → Paint → Composite</li>
+<li>JS 可能阻塞解析（defer/async 可优化）</li>
+</ol>
+
+<h3 id="13-回流与重绘"><a href="#13-回流与重绘" class="headerlink" title="13. 回流与重绘"></a>13. 回流与重绘</h3>
+<ul>
+<li><strong>回流 reflow：</strong>几何信息变化（宽高、位置），代价高</li>
+<li><strong>重绘 repaint：</strong>外观变化但不影响布局（颜色、阴影）</li>
+</ul>
+<p>优化：批量改样式、用 <code>transform/opacity</code> 走合成层、避免强制同步布局（先读后写循环）。</p>
+
+<h3 id="14-跨域"><a href="#14-跨域" class="headerlink" title="14. 跨域"></a>14. 跨域</h3>
+<p><strong>问：</strong>什么是同源策略？如何跨域？</p>
+<p><strong>答：</strong>协议、域名、端口任一不同即跨源。浏览器限制跨源读响应。</p>
+<ul>
+<li>CORS（正规方案）：服务端设置 <code>Access-Control-Allow-Origin</code> 等</li>
+<li>代理：开发环境 webpack/vite 代理，生产用 Nginx 反代</li>
+<li>其他：JSONP（仅 GET）、postMessage、WebSocket</li>
+</ul>
+
+<h3 id="15-强缓存与协商缓存"><a href="#15-强缓存与协商缓存" class="headerlink" title="15. 强缓存与协商缓存"></a>15. 强缓存与协商缓存</h3>
+<ul>
+<li><strong>强缓存：</strong><code>Cache-Control</code> / <code>Expires</code>，未过期直接用本地，不发请求（或 200 from cache）</li>
+<li><strong>协商缓存：</strong><code>ETag/If-None-Match</code>、<code>Last-Modified/If-Modified-Since</code>，发请求由服务器判 304 或 200</li>
+</ul>
+<p><code>Cache-Control</code> 优先于 <code>Expires</code>；ETag 通常优先于 Last-Modified。</p>
+
+<h2 id="网络与安全"><a href="#网络与安全" class="headerlink" title="网络与安全"></a>网络与安全</h2>
+
+<h3 id="16-HTTP-与-HTTPS"><a href="#16-HTTP-与-HTTPS" class="headerlink" title="16. HTTP 与 HTTPS"></a>16. HTTP 与 HTTPS</h3>
+<ul>
+<li>HTTPS = HTTP + TLS，提供加密、完整性、身份认证</li>
+<li>握手：非对称加密交换密钥，后续用对称加密传数据</li>
+<li>HTTP/2：多路复用、头部压缩、服务器推送</li>
+<li>HTTP/3：基于 QUIC（UDP），握手更快、抗丢包更好</li>
+</ul>
+
+<h3 id="17-常见前端安全"><a href="#17-常见前端安全" class="headerlink" title="17. 常见前端安全"></a>17. 常见前端安全</h3>
+<ul>
+<li><strong>XSS：</strong>转义输出、CSP、<code>HttpOnly Cookie</code>、避免 <code>innerHTML</code> 拼不可信内容</li>
+<li><strong>CSRF：</strong>SameSite Cookie、CSRF Token、关键操作二次校验</li>
+<li><strong>点击劫持：</strong><code>X-Frame-Options</code> / CSP <code>frame-ancestors</code></li>
+</ul>
+
+<h2 id="Vue"><a href="#Vue" class="headerlink" title="Vue"></a>Vue</h2>
+
+<h3 id="18-响应式原理"><a href="#18-响应式原理" class="headerlink" title="18. 响应式原理"></a>18. 响应式原理</h3>
+<ul>
+<li><strong>Vue2：</strong><code>Object.defineProperty</code> 劫持 getter/setter；数组靠重写 7 个变异方法；无法检测新增/删除属性（需 <code>Vue.set</code>）</li>
+<li><strong>Vue3：</strong><code>Proxy</code> 代理整个对象，可监听增删、数组下标与长度，性能与能力更好</li>
+</ul>
+
+<h3 id="19-虚拟-DOM-与-Diff"><a href="#19-虚拟-DOM-与-Diff" class="headerlink" title="19. 虚拟 DOM 与 Diff"></a>19. 虚拟 DOM 与 Diff</h3>
+<p>虚拟 DOM 是真实 DOM 的 JS 描述。更新时对比新旧 VNode，尽量复用节点。</p>
+<ul>
+<li>同层比较，不跨层</li>
+<li>用 <code>key</code> 识别节点身份，避免错误复用</li>
+<li>Vue 的 Diff 是双端比较（Vue2）/ 最长递增子序列优化（Vue3）</li>
+</ul>
+
+<h3 id="20-computed-与-watch"><a href="#20-computed-与-watch" class="headerlink" title="20. computed 与 watch"></a>20. computed 与 watch</h3>
+<ul>
+<li><strong>computed：</strong>有缓存，依赖不变不重新算；适合派生状态</li>
+<li><strong>watch：</strong>观察数据变化执行副作用（请求、手动 DOM）；可深度监听、immediate</li>
+</ul>
+
+<h3 id="21-nextTick"><a href="#21-nextTick" class="headerlink" title="21. nextTick"></a>21. nextTick</h3>
+<p>Vue 异步批量更新 DOM。数据改完后若立刻读 DOM 可能还是旧值，用 <code>nextTick</code> 等本轮更新刷新后再读。</p>
+
+<h2 id="性能优化"><a href="#性能优化" class="headerlink" title="性能优化"></a>性能优化</h2>
+
+<h3 id="22-常见优化手段"><a href="#22-常见优化手段" class="headerlink" title="22. 常见优化手段"></a>22. 常见优化手段</h3>
+<ol>
+<li><strong>加载：</strong>代码分割、懒加载、Tree Shaking、CDN、HTTP/2、压缩与缓存</li>
+<li><strong>资源：</strong>图片 WebP/AVIF、响应式图片、雪碧图/SVG、字体子集</li>
+<li><strong>运行时：</strong>虚拟列表、防抖节流、减少回流重绘、Web Worker</li>
+<li><strong>渲染：</strong>SSR/SSG、骨架屏、关键 CSS 内联、预加载/预连接</li>
+<li><strong>指标：</strong>关注 LCP、INP/FID、CLS、TTFB</li>
+</ol>
+
+<h2 id="工程化"><a href="#工程化" class="headerlink" title="工程化"></a>工程化</h2>
+
+<h3 id="23-Webpack-核心概念"><a href="#23-Webpack-核心概念" class="headerlink" title="23. Webpack 核心概念"></a>23. Webpack 核心概念</h3>
+<ul>
+<li><strong>Entry / Output：</strong>入口与产物</li>
+<li><strong>Loader：</strong>把非 JS 资源转成模块</li>
+<li><strong>Plugin：</strong>扩展构建生命周期能力</li>
+<li><strong>Code Splitting：</strong>拆包、动态 import</li>
+<li><strong>HMR：</strong>热更新，保留状态刷新模块</li>
+</ul>
+
+<h3 id="24-模块化"><a href="#24-模块化" class="headerlink" title="24. 模块化"></a>24. 模块化</h3>
+<ul>
+<li>CommonJS：运行时加载，<code>require/module.exports</code>（Node）</li>
+<li>ESM：编译时静态分析，<code>import/export</code>，支持 Tree Shaking</li>
+<li>区别：CJS 同步、值拷贝；ESM 异步/静态、绑定（live binding）</li>
+</ul>
+
+<h2 id="手写题速记"><a href="#手写题速记" class="headerlink" title="手写题速记"></a>手写题速记</h2>
+
+<h3 id="25-call-apply-bind"><a href="#25-call-apply-bind" class="headerlink" title="25. call / apply / bind"></a>25. call / apply / bind</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">Function</span>.prototype.myCall = <span class="function"><span class="keyword">function</span> (<span class="params">ctx, ...args</span>) </span>{</span><br><span class="line">  ctx = ctx == <span class="literal">null</span> ? <span class="keyword">globalThis</span> : <span class="built_in">Object</span>(ctx);</span><br><span class="line">  <span class="keyword">const</span> key = <span class="built_in">Symbol</span>();</span><br><span class="line">  ctx[key] = <span class="keyword">this</span>;</span><br><span class="line">  <span class="keyword">const</span> result = ctx[key](...args);</span><br><span class="line">  <span class="keyword">delete</span> ctx[key];</span><br><span class="line">  <span class="keyword">return</span> result;</span><br><span class="line">};</span><br><span class="line"></span><br><span class="line"><span class="built_in">Function</span>.prototype.myBind = <span class="function"><span class="keyword">function</span> (<span class="params">ctx, ...args</span>) </span>{</span><br><span class="line">  <span class="keyword">const</span> fn = <span class="keyword">this</span>;</span><br><span class="line">  <span class="keyword">return</span> <span class="function"><span class="keyword">function</span> <span class="title">bound</span>(<span class="params">...rest</span>) </span>{</span><br><span class="line">    <span class="keyword">if</span> (<span class="keyword">new</span>.target) <span class="keyword">return</span> <span class="keyword">new</span> fn(...args, ...rest);</span><br><span class="line">    <span class="keyword">return</span> fn.apply(ctx, args.concat(rest));</span><br><span class="line">  };</span><br><span class="line">};</span><br></pre></td></tr></table></figure>
+
+<h3 id="26-instanceof"><a href="#26-instanceof" class="headerlink" title="26. instanceof"></a>26. instanceof</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">myInstanceof</span>(<span class="params">obj, Ctor</span>) </span>{</span><br><span class="line">  <span class="keyword">let</span> proto = <span class="built_in">Object</span>.getPrototypeOf(obj);</span><br><span class="line">  <span class="keyword">while</span> (proto) {</span><br><span class="line">    <span class="keyword">if</span> (proto === Ctor.prototype) <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">    proto = <span class="built_in">Object</span>.getPrototypeOf(proto);</span><br><span class="line">  }</span><br><span class="line">  <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">}</span><br></pre></td></tr></table></figure>
+
+<h3 id="27-数组去重-扁平化"><a href="#27-数组去重-扁平化" class="headerlink" title="27. 数组去重 / 扁平化"></a>27. 数组去重 / 扁平化</h3>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> unique = <span class="function"><span class="params">arr</span> =&gt;</span> [...<span class="keyword">new</span> <span class="built_in">Set</span>(arr)];</span><br><span class="line"><span class="keyword">const</span> flatten = <span class="function"><span class="params">arr</span> =&gt;</span></span><br><span class="line">  arr.reduce(<span class="function"><span class="params">(res, item)</span> =&gt;</span></span><br><span class="line">    res.concat(<span class="built_in">Array</span>.isArray(item) ? flatten(item) : item), []);</span><br></pre></td></tr></table></figure>
+
+<h2 id="口述加分点"><a href="#口述加分点" class="headerlink" title="口述加分点"></a>口述加分点</h2>
+<ol>
+<li>先给结论，再讲原理，最后补场景与边界</li>
+<li>能结合项目：缓存策略、包体积、长列表、首屏优化</li>
+<li>主动对比方案取舍（Vue2/3、Flex/Grid、CSR/SSR）</li>
+<li>不会的题先拆问题，说明排查思路，比硬编答案更加分</li>
+</ol>
+
+<p>相关深入文章可继续看站内：闭包、原型链、Promise、BFC、HTTP 缓存、Vue Diff 与响应式等系列。</p>]]></content>
+  </entry>
+  <entry>
     <title>Http之缓存</title>
     <url>/%E5%85%B6%E4%BB%96/http/2022-06-07-http%E4%B9%8B%E7%BC%93%E5%AD%98/</url>
     <content><![CDATA[<h5 id="什么是缓存？"><a href="#什么是缓存？" class="headerlink" title="什么是缓存？"></a>什么是缓存？</h5><p>缓存是一种保存资源副本并在下一次请求时直接使用该副本的技术</p>
